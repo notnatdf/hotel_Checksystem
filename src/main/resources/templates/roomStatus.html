@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments :: header}">
+    <title>GUEST MANAGEMENT - GRAND HOTEL</title>
+</head>
+
+<body>
+    <div th:replace="~{fragments :: menu}"></div>
+
+    <main class="main-container">
+        <header class="mb-5">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <h1 class="display-3 fw-800 text-white mb-2">ROOM <span class="text-warning">STATUS</span></h1>
+                    <p class="text-white-50 fs-5 mb-0">그랜드 호텔 실시간 객실 현황 및 정비 상태</p>
+                </div>
+                <div class="glass-card p-2 px-3 d-flex gap-2 align-items-center">
+                    <span class="badge bg-success bg-opacity-20 text-success p-2 px-3 rounded-pill" id="statVacant">공실:
+                        -</span>
+                    <span class="badge bg-danger bg-opacity-20 text-danger p-2 px-3 rounded-pill" id="statOccupied">투숙:
+                        -</span>
+                    <span class="badge bg-warning bg-opacity-20 text-warning p-2 px-3 rounded-pill" id="statDirty">정비필요:
+                        -</span>
+                </div>
+            </div>
+
+            <!-- Filter & Search Bar -->
+            <div class="glass-card p-3 mb-4 d-flex flex-wrap gap-3 align-items-center justify-content-between">
+                <div class="btn-group gap-2" role="group">
+                    <button type="button" class="btn btn-outline-light rounded-pill px-4 active filter-btn"
+                        data-filter="all">전체</button>
+                    <button type="button" class="btn btn-outline-danger rounded-pill px-4 filter-btn"
+                        data-filter="occupied">투숙 중</button>
+                    <button type="button" class="btn btn-outline-success rounded-pill px-4 filter-btn"
+                        data-filter="vacant">공실</button>
+                    <button type="button" class="btn btn-outline-warning rounded-pill px-4 filter-btn"
+                        data-filter="dirty">정비 필요</button>
+                </div>
+                <div class="flex-grow-1 max-w-400">
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-secondary border-end-0 text-white-50">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                class="bi bi-search" viewBox="0 0 16 16">
+                                <path
+                                    d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" />
+                            </svg>
+                        </span>
+                        <input type="text" id="roomSearch"
+                            class="form-control bg-transparent border-secondary border-start-0 text-white"
+                            placeholder="객실 번호 또는 이름 검색...">
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="row row-cols-1 row-cols-md-3 row-cols-lg-5 g-4" id="roomGrid">
+            <div th:each="roomNo : ${allRooms}" class="col room-card" th:data-room="${roomNo}"
+                th:data-status="${roomMap.containsKey(roomNo) ? 'occupied' : 'vacant'}"
+                th:data-cleaning="${roomMap.containsKey(roomNo) ? roomMap.get(roomNo).cleaningStatus : 'CLEAN'}"
+                th:data-name="${roomMap.containsKey(roomNo) ? roomMap.get(roomNo).name : ''}">
+
+                <div class="glass-card p-4 text-center h-100 d-flex flex-column justify-content-between border-top-5 shadow-sm"
+                    th:style="${roomMap.containsKey(roomNo)} ? 'border-top-color: #ff4b2b !important;' : 'border-top-color: #00b09b !important;'">
+
+                    <div class="mb-3">
+                        <h2 class="fw-800 mb-0" th:text="${roomNo}">101</h2>
+                        <span class="text-white-50 small text-uppercase" style="letter-spacing: 2px;">Room</span>
+                    </div>
+
+                    <div th:if="${roomMap.containsKey(roomNo)}">
+                        <div class="d-flex gap-1 mb-3">
+                            <div
+                                class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 flex-grow-1 py-2">
+                                투숙 중</div>
+                            <div th:if="${roomMap.get(roomNo).cleaningStatus == 'DIRTY'}"
+                                class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 py-2">
+                                대기</div>
+                        </div>
+
+                        <h5 class="mb-3 fw-600" th:text="${roomMap.get(roomNo).name}">손님명</h5>
+
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-sm btn-warning fw-bold py-2"
+                                th:onclick="showRoomDetails([[${roomMap.get(roomNo).name}]], [[${roomNo}]], [[${roomMap.get(roomNo).phone}]], [[${#temporals.format(roomMap.get(roomNo).checkInDate, 'yyyy-MM-dd HH:mm')}]], [[${roomMap.get(roomNo).memo}]], [[${roomNo.startsWith('5') ? 150000 : (roomNo.startsWith('3') || roomNo.startsWith('4') ? 80000 : 50000)}]])">
+                                상세 정보
+                            </button>
+                            <a th:if="${roomMap.get(roomNo).cleaningStatus == 'DIRTY'}"
+                                th:href="@{/guests/rooms/clean(roomNumber=${roomNo})}"
+                                class="btn btn-sm btn-outline-success rounded-pill">정비 완료</a>
+                        </div>
+                    </div>
+
+                    <div th:unless="${roomMap.containsKey(roomNo)}">
+                        <div
+                            class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 w-100 mb-4 py-2">
+                            공실</div>
+                        <div class="d-grid gap-2">
+                            <a th:href="@{/guests/new(roomNumber=${roomNo})}" class="btn btn-sm btn-warning">체크인 등록</a>
+                            <a th:href="@{/guests/rooms/clean(roomNumber=${roomNo})}"
+                                class="btn btn-sm btn-link text-white-50 text-decoration-none small">객실 정비 완료</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments :: receiptModal}"></div>
+
+    <style>
+        .border-top-5 {
+            border-top-width: 5px !important;
+        }
+
+        .max-w-400 {
+            max-w-width: 400px;
+        }
+
+        .room-card {
+            transition: all 0.3s ease;
+        }
+
+        .room-card.hidden {
+            display: none;
+        }
+
+        .filter-btn.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+    </style>
+
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function () {
+            const searchInput = document.getElementById('roomSearch');
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const roomCards = document.querySelectorAll('.room-card');
+
+            function updateStats() {
+                let vacant = 0, occupied = 0, dirty = 0;
+                roomCards.forEach(card => {
+                    if (card.dataset.status === 'vacant') vacant++;
+                    else occupied++;
+                    if (card.dataset.cleaning === 'DIRTY') dirty++;
+                });
+                document.getElementById('statVacant').innerText = '공실: ' + vacant;
+                document.getElementById('statOccupied').innerText = '투숙: ' + occupied;
+                document.getElementById('statDirty').innerText = '정비필요: ' + dirty;
+            }
+
+            function filterRooms() {
+                const keyword = searchInput.value.toLowerCase();
+                const activeFilter = document.querySelector('.filter-btn.active').dataset.filter;
+
+                roomCards.forEach(card => {
+                    const roomNo = card.dataset.room;
+                    const guestName = card.dataset.name.toLowerCase();
+                    const status = card.dataset.status;
+                    const cleaning = card.dataset.cleaning;
+
+                    let matchSearch = roomNo.includes(keyword) || guestName.includes(keyword);
+                    let matchFilter = true;
+
+                    if (activeFilter === 'occupied') matchFilter = (status === 'occupied');
+                    else if (activeFilter === 'vacant') matchFilter = (status === 'vacant');
+                    else if (activeFilter === 'dirty') matchFilter = (cleaning === 'DIRTY');
+
+                    if (matchSearch && matchFilter) {
+                        card.classList.remove('hidden');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+            }
+
+            searchInput.addEventListener('input', filterRooms);
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    filterRooms();
+                });
+            });
+
+            updateStats();
+        });
+    </script>
+</body>
+
+</html>

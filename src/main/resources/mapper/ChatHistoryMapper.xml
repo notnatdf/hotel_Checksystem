@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.hotellist.mapper.ChatHistoryMapper">
+
+    <resultMap id="ChatHistoryResultMap" type="org.example.hotellist.model.ChatHistory">
+        <id property="id" column="id"/>
+        <result property="sessionId" column="session_id"/>
+        <result property="userMessage" column="user_message"/>
+        <result property="aiReply" column="ai_reply"/>
+        <result property="success" column="success"/>
+        <result property="error" column="error"/>
+        <result property="provider" column="provider"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <insert id="insertChatHistory" parameterType="org.example.hotellist.model.ChatHistory">
+        INSERT INTO chat_history
+        (session_id, user_message, ai_reply, success, error, provider, created_at)
+        VALUES
+        (#{sessionId}, #{userMessage}, #{aiReply}, #{success}, #{error}, #{provider}, #{createdAt})
+    </insert>
+
+    <select id="findBySessionId" resultMap="ChatHistoryResultMap">
+        SELECT id, session_id, user_message, ai_reply, success, error, provider, created_at
+        FROM chat_history
+        WHERE session_id = #{sessionId}
+        ORDER BY created_at ASC
+    </select>
+
+</mapper>
+

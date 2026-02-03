@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments :: header}">
+  <title>ADMIN LOGIN - GRAND HOTEL</title>
+  <style>
+    body {
+      background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+        url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1920&q=80') !important;
+      background-size: cover !important;
+      background-position: center !important;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 450px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="login-box px-4">
+    <div class="glass-card p-5 shadow-2xl">
+      <div class="text-center mb-5">
+        <h1 class="display-5 fw-800 text-warning mb-1">GRAND HOTEL</h1>
+        <p class="text-white-50 small text-uppercase fw-600" style="letter-spacing: 2px;">Management System</p>
+      </div>
+
+      <form action="/login" method="post">
+        <div class="mb-4">
+          <label class="form-label text-white-50 small mb-2">ACCESS ID</label>
+          <div class="input-group">
+            <input type="text" name="id" class="form-control form-control-lg bg-transparent border-secondary text-white"
+              placeholder="Enter ID" required>
+          </div>
+        </div>
+        <div class="mb-5">
+          <label class="form-label text-white-50 small mb-2">PASSWORD</label>
+          <div class="input-group">
+            <input type="password" name="password"
+              class="form-control form-control-lg bg-transparent border-secondary text-white" placeholder="••••••••"
+              required>
+          </div>
+        </div>
+
+        <div th:if="${error}"
+          class="alert bg-danger bg-opacity-10 text-danger border-danger border-opacity-25 mb-4 py-2 small"
+          th:text="${error}"></div>
+
+        <button type="submit" class="btn btn-warning btn-lg w-100 fw-bold py-3 shadow-lg">SYSTEM AUTHENTICATE</button>
+      </form>
+
+      <p class="mt-5 text-center text-white-50 small opacity-50">&copy; 2026 Grand Hotel All Rights Reserved.</p>
+    </div>
+  </div>
+
+</body>
+
+</html>

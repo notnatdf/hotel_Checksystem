@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments :: header}">
+    <title>NEW CHECK-IN - GRAND HOTEL</title>
+</head>
+
+<body>
+    <div th:replace="~{fragments :: menu}"></div>
+
+    <main class="main-container">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="glass-card p-5 shadow-lg border-0">
+                    <h3 class="text-center mb-4 text-warning fw-bold">🏨 NEW GUEST CHECK-IN</h3>
+                    <p class="text-center text-light opacity-75 mb-4">새로운 투숙객 정보를 입력해 주세요.</p>
+
+                    <div th:if="${errorMessage}"
+                         class="alert alert-danger bg-danger bg-opacity-10 text-danger border-danger border-opacity-25 mb-4 py-2 small"
+                         th:text="${errorMessage}"></div>
+
+                    <form action="/guests/new" method="post" th:object="${guest}">
+                        <div class="form-floating mb-1">
+                            <input type="text" name="name" class="form-control bg-dark text-white border-secondary"
+                                id="nameInput" placeholder="이름" th:value="*{name}">
+                            <label for="nameInput" class="text-light opacity-50">성함</label>
+                        </div>
+                        <div class="text-danger small mb-2" th:if="${#fields.hasErrors('name')}"
+                             th:errors="*{name}"></div>
+
+                        <div class="form-floating mb-1">
+                            <input type="text" name="phone" class="form-control bg-dark text-white border-secondary"
+                                id="phoneInput" placeholder="010-0000-0000" th:value="*{phone}">
+                            <label for="phoneInput" class="text-light opacity-50">연락처</label>
+                        </div>
+                        <div class="text-danger small mb-2" th:if="${#fields.hasErrors('phone')}"
+                             th:errors="*{phone}"></div>
+
+                        <div class="form-floating mb-1">
+                            <input type="text" name="roomNumber" th:value="${param.roomNumber} ?: *{roomNumber}"
+                                class="form-control bg-dark text-white border-secondary text-warning fw-bold"
+                                id="roomInput" placeholder="101">
+                            <label for="roomInput" class="text-light opacity-50">배정 객실 번호</label>
+                        </div>
+                        <div class="text-danger small mb-3" th:if="${#fields.hasErrors('roomNumber')}"
+                             th:errors="*{roomNumber}"></div>
+
+                        <div class="form-floating mb-4">
+                            <textarea name="memo" class="form-control bg-dark text-white border-secondary"
+                                id="memoInput" placeholder="요청사항" style="height: 120px"></textarea>
+                            <label for="memoInput" class="text-light opacity-50">특별 요청 사항 (메모)</label>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning btn-lg fw-bold shadow">등록 및 체크인 완료</button>
+                            <a href="/guests" class="btn btn-outline-light mt-2">등록 취소</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>

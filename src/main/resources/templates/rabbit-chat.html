@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rabbit Chat Component</title>
+    <style>
+        :root {
+            --rabbit-primary: #ffc107;
+            --rabbit-glass: rgba(255, 255, 255, 0.1);
+            --rabbit-glass-border: rgba(255, 255, 255, 0.2);
+            --rabbit-bg: rgba(15, 15, 25, 0.85);
+            --rabbit-text: #ffffff;
+            --rabbit-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        /* Floating Button */
+        .rabbit-toggle-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--rabbit-primary), #ff9800);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 193, 7, 0.4);
+            z-index: 9999;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .rabbit-toggle-btn:hover {
+            transform: scale(1.1) translateY(-5px);
+            box-shadow: 0 15px 30px rgba(255, 193, 7, 0.5);
+        }
+
+        .rabbit-toggle-btn svg {
+            width: 40px;
+            height: 40px;
+            fill: #222;
+            transition: transform 0.4s ease;
+        }
+
+        .rabbit-toggle-btn.active svg {
+            transform: rotate(180deg);
+        }
+
+        /* Chat Popup */
+        .rabbit-chat-popup {
+            position: fixed;
+            bottom: 110px;
+            right: 30px;
+            width: 350px;
+            height: 500px;
+            background: var(--rabbit-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--rabbit-glass-border);
+            border-radius: 24px;
+            box-shadow: var(--rabbit-shadow);
+            z-index: 9998;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(20px) scale(0.95);
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .rabbit-chat-popup.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+        }
+
+        /* Header */
+        .rabbit-chat-header {
+            padding: 20px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.05), transparent);
+            border-bottom: 1px solid var(--rabbit-glass-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .rabbit-avatar {
+            width: 35px;
+            height: 35px;
+            background: var(--rabbit-primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rabbit-avatar svg {
+            width: 20px;
+            height: 20px;
+            fill: #222;
+        }
+
+        .rabbit-chat-info h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: var(--rabbit-text);
+            font-weight: 700;
+        }
+
+        .rabbit-status {
+            font-size: 0.75rem;
+            color: #4caf50;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .rabbit-status::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: #4caf50;
+            border-radius: 50%;
+        }
+
+        /* Body */
+        .rabbit-chat-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .rabbit-message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .rabbit-message.received {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--rabbit-text);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .rabbit-message.sent {
+            background: var(--rabbit-primary);
+            color: #222;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        .rabbit-chat-footer {
+            padding: 15px 20px 20px;
+            border-top: 1px solid var(--rabbit-glass-border);
+            display: flex;
+            gap: 10px;
+        }
+
+        .rabbit-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--rabbit-glass-border);
+            border-radius: 12px;
+            padding: 10px 15px;
+            color: #fff;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .rabbit-input:focus {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--rabbit-primary);
+        }
+
+        .rabbit-send-btn {
+            background: var(--rabbit-primary);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .rabbit-send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .rabbit-send-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: #222;
+        }
+
+        /* Custom Scrollbar */
+        .rabbit-chat-body::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .rabbit-chat-body::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Rabbit Toggle Button -->
+    <div id="rabbitToggle" class="rabbit-toggle-btn" title="대화하기">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path
+                d="M12,2C10.5,2 9.2,2.6 8.2,3.6L6.5,5.3C5.5,6.3 5,7.6 5,9V11C5,11.6 5.2,12.1 5.5,12.5C4.6,13.2 4,14.3 4,15.5C4,17.4 5.6,19 7.5,19H8.1C8.6,20.2 9.7,21 11,21H13C14.3,21 15.4,20.2 15.9,19H16.5C18.4,19 20,17.4 20,15.5C20,14.3 19.4,13.2 18.5,12.5C18.8,12.1 19,11.6 19,11V9C19,7.6 18.5,6.3 17.5,5.3L15.8,3.6C14.8,2.6 13.5,2 12,2M12,4C12.9,4 13.8,4.4 14.4,5L16.1,6.7C16.7,7.3 17,8.1 17,9V11H7V9C7,8.1 7.3,7.3 7.9,6.7L9.6,5C10.2,4.4 11.1,4 12,4M8.5,14A1,1 0 0,1 9.5,15A1,1 0 0,1 8.5,16A1,1 0 0,1 7.5,15A1,1 0 0,1 8.5,14M15.5,14A1,1 0 0,1 16.5,15A1,1 0 0,1 15.5,16A1,1 0 0,1 14.5,15A1,1 0 0,1 15.5,14M12,16C12.8,16 13.5,16.5 13.9,17.3L13,18H11L10.1,17.3C10.5,16.5 11.2,16 12,16Z" />
+        </svg>
+    </div>
+
+    <!-- Chat Popup -->
+    <div id="rabbitChat" class="rabbit-chat-popup">
+        <div class="rabbit-chat-header">
+            <div class="rabbit-avatar">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M12,2C10.5,2 9.2,2.6 8.2,3.6L6.5,5.3C5.5,6.3 5,7.6 5,9V11V9C7,8.1 7.3,7.3 7.9,6.7L9.6,5C10.2,4.4 11.1,4 12,4M8.5,14A1,1 0 0,1 9.5,15A1,1 0 0,1 8.5,16A1,1 0 0,1 7.5,15A1,1 0 0,1 8.5,14M15.5,14A1,1 0 0,1 16.5,15A1,1 0 0,1 15.5,16A1,1 0 0,1 14.5,15A1,1 0 0,1 15.5,14" />
+                </svg>
+            </div>
+            <div class="rabbit-chat-info">
+                <h3>Rabbit Manager</h3>
+                <div class="rabbit-status">Online</div>
+            </div>
+        </div>
+
+        <div class="rabbit-chat-body" id="chatBody">
+            <div class="rabbit-message received">
+                안녕하세요! 🐰 그랜드 호텔 토끼 매니저입니다. 무엇을 도와드릴까요?
+            </div>
+            <div class="rabbit-message received">
+                객실 예약, 체크인 문의 등 궁금하신 점을 말씀해 주세요!
+            </div>
+        </div>
+
+        <div class="rabbit-chat-footer">
+            <input type="text" class="rabbit-input" id="chatInput" placeholder="메시지를 입력하세요..." autocomplete="off">
+            <button class="rabbit-send-btn" id="sendBtn">
+                <svg viewBox="0 0 24 24">
+                    <path d="M2,21L23,12L2,3V10L17,12L2,14V21Z" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const toggleBtn = document.getElementById('rabbitToggle');
+        const chatPopup = document.getElementById('rabbitChat');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatBody = document.getElementById('chatBody');
+
+        toggleBtn.addEventListener('click', () => {
+            toggleBtn.classList.toggle('active');
+            chatPopup.classList.toggle('active');
+            if (chatPopup.classList.contains('active')) {
+                chatInput.focus();
+            }
+        });
+
+        function sendMessage() {
+            const text = chatInput.value.trim();
+            if (text === '') return;
+
+            // User Message
+            const userMsg = document.createElement('div');
+            userMsg.className = 'rabbit-message sent';
+            userMsg.textContent = text;
+            chatBody.appendChild(userMsg);
+
+            chatInput.value = '';
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+            // Auto Reply (Mock)
+            setTimeout(() => {
+                const autoMsg = document.createElement('div');
+                autoMsg.className = 'rabbit-message received';
+                autoMsg.textContent = "메시지를 받았습니다! 잠시만 기다려 주시면 담당자가 연결해 드리겠습니다. 🥕";
+                chatBody.appendChild(autoMsg);
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }, 1000);
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+
+</html>

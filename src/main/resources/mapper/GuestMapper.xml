@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.hotellist.mapper.GuestMapper">
+
+    <select id="getAllGuests" resultType="org.example.hotellist.model.Guest">
+        SELECT * FROM guest_list WHERE status = 'STAYING' ORDER BY id DESC
+    </select>
+
+    <select id="getGuestById" resultType="org.example.hotellist.model.Guest">
+        SELECT * FROM guest_list WHERE id = #{id}
+    </select>
+
+    <select id="searchGuestsByName" resultType="org.example.hotellist.model.Guest">
+        SELECT * FROM guest_list
+        WHERE name LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY id DESC
+    </select>
+
+    <insert id="insertGuest">
+        INSERT INTO guest_list (name, phone, room_number, status, check_in_date, memo, cleaning_status)
+        VALUES (#{name}, #{phone}, #{roomNumber}, 'STAYING', NOW(), #{memo}, 'CLEAN')
+    </insert>
+
+    <update id="deleteGuest">
+        UPDATE guest_list SET status = 'CHECKED_OUT', cleaning_status = 'DIRTY' WHERE id = #{id}
+    </update>
+
+    <update id="updateGuest">
+        UPDATE guest_list
+        SET name = #{name},
+            phone = #{phone},
+            room_number = #{roomNumber},
+            memo = #{memo}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateCleaningStatus">
+        UPDATE guest_list SET cleaning_status = #{status} WHERE room_number = #{roomNumber} AND status = 'STAYING'
+    </update>
+
+    <select id="getCheckedOutGuests" resultType="org.example.hotellist.model.Guest">
+        SELECT * FROM guest_list
+        WHERE status = 'CHECKED_OUT'
+        ORDER BY id DESC
+    </select>
+</mapper>
